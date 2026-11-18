@@ -4,7 +4,8 @@ class Book {
   final String title;
   final String author;
   final String category;
-  final bool isAvailable;
+  bool isAvailable;
+  DateTime? dueDate;
 
   Book({
     required this.id,
@@ -12,5 +13,6 @@ class Book {
     required this.author,
     required this.category,
     required this.isAvailable,
+    this.dueDate,
   });
 }
