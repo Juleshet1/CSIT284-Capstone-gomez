@@ -1,10 +1,16 @@
 
 import 'package:flutter/material.dart';
 import '../models/book.dart';
+import '../models/borrow_record.dart';
 import '../services/firestore_service.dart';
 
 class BooksScreen extends StatefulWidget {
-  const BooksScreen({super.key});
+  final Function(BorrowRecord) onRecordAdded;
+
+  const BooksScreen({
+    super.key,
+    required this.onRecordAdded,
+  });
 
   @override
   State<BooksScreen> createState() => _BooksScreenState();
@@ -19,9 +25,8 @@ class _BooksScreenState extends State<BooksScreen> {
   }
 
   Future<void> borrowBook(Book book) async {
-    final dueDate = DateTime.now().add(
-      const Duration(days: 7),
-    );
+    final now = DateTime.now();
+    final dueDate = now.add(const Duration(days: 7));
 
     try {
       await firestoreService.updateBookAvailability(
@@ -30,16 +35,21 @@ class _BooksScreenState extends State<BooksScreen> {
         dueDate: dueDate,
       );
 
+      widget.onRecordAdded(
+        BorrowRecord(
+          bookTitle: book.title,
+          action: 'Borrowed',
+          date: now,
+        ),
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Book borrowed successfully!'),
-        ),
+        const SnackBar(content: Text('Book borrowed successfully!')),
       );
     } catch (e) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
@@ -47,22 +57,29 @@ class _BooksScreenState extends State<BooksScreen> {
   }
 
   Future<void> returnBook(Book book) async {
+    final now = DateTime.now();
+
     try {
       await firestoreService.updateBookAvailability(
         book.id,
         true,
       );
 
+      widget.onRecordAdded(
+        BorrowRecord(
+          bookTitle: book.title,
+          action: 'Returned',
+          date: now,
+        ),
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Book returned successfully!'),
-        ),
+        const SnackBar(content: Text('Book returned successfully!')),
       );
     } catch (e) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
@@ -102,9 +119,7 @@ class _BooksScreenState extends State<BooksScreen> {
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return Center(
-                      child: Text(
-                        'Error loading books: ${snapshot.error}',
-                      ),
+                      child: Text('Error loading books: ${snapshot.error}'),
                     );
                   }
 
@@ -114,9 +129,7 @@ class _BooksScreenState extends State<BooksScreen> {
                     );
                   }
 
-                  final books = snapshot.data!;
-
-                  final filteredBooks = books.where((book) {
+                  final filteredBooks = snapshot.data!.where((book) {
                     return book.title.toLowerCase().contains(
                           searchQuery.toLowerCase(),
                         ) ||
@@ -126,9 +139,7 @@ class _BooksScreenState extends State<BooksScreen> {
                   }).toList();
 
                   if (filteredBooks.isEmpty) {
-                    return const Center(
-                      child: Text('No books found.'),
-                    );
+                    return const Center(child: Text('No books found.'));
                   }
 
                   return ListView.builder(
@@ -159,9 +170,7 @@ class _BooksScreenState extends State<BooksScreen> {
                                 ),
                                 isThreeLine: true,
                                 trailing: Text(
-                                  book.isAvailable
-                                      ? 'Available'
-                                      : 'Borrowed',
+                                  book.isAvailable ? 'Available' : 'Borrowed',
                                   style: TextStyle(
                                     color: book.isAvailable
                                         ? Colors.green
@@ -170,16 +179,13 @@ class _BooksScreenState extends State<BooksScreen> {
                                   ),
                                 ),
                               ),
-
-                              if (!book.isAvailable &&
-                                  book.dueDate != null)
+                              if (!book.isAvailable && book.dueDate != null)
                                 Padding(
                                   padding: const EdgeInsets.all(8),
                                   child: Text(
                                     'Due Date: ${formatDate(book.dueDate!)}',
                                   ),
                                 ),
-
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
