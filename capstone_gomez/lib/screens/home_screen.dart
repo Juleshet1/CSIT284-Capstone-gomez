@@ -1,7 +1,9 @@
-
 import 'package:flutter/material.dart';
 import '../models/book.dart';
+import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/content_width.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -13,8 +15,13 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Book Borrowing Tracker'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => AuthService().signOut(),
+          ),
+        ],
       ),
       body: StreamBuilder<List<Book>>(
         stream: firestoreService.getBooks(),
@@ -38,105 +45,81 @@ class HomeScreen extends StatelessWidget {
           final borrowedBooks = totalBooks - availableBooks;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Welcome!',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Manage your library books and borrowing activities.',
-                  style: TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(height: 25),
-
-                const Text(
-                  'Library Overview',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 15),
-
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 1.4,
+            child: ContentWidth(
+              maxWidth: 900,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _statCard(
-                      'Total Books',
-                      totalBooks.toString(),
-                      Icons.menu_book,
-                      Colors.blue,
+                    _welcomeBanner(),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Library Overview',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
                     ),
-                    _statCard(
-                      'Available',
-                      availableBooks.toString(),
-                      Icons.check_circle,
-                      Colors.green,
+                    const SizedBox(height: 10),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const spacing = 10.0;
+                        final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                        final tileWidth =
+                            (constraints.maxWidth - spacing * (columns - 1)) /
+                                columns;
+
+                        Widget tile(String title, int count, IconData icon,
+                            bool accent) {
+                          return SizedBox(
+                            width: tileWidth,
+                            child: _statTile(title, count, icon, accent),
+                          );
+                        }
+
+                        return Wrap(
+                          spacing: spacing,
+                          runSpacing: spacing,
+                          children: [
+                            tile('Total', totalBooks, Icons.menu_book, false),
+                            tile('Available', availableBooks,
+                                Icons.check_circle_outline, false),
+                            tile('Borrowed', borrowedBooks,
+                                Icons.bookmark_border, true),
+                            tile('Unavailable', borrowedBooks,
+                                Icons.block, true),
+                          ],
+                        );
+                      },
                     ),
-                    _statCard(
-                      'Borrowed',
-                      borrowedBooks.toString(),
-                      Icons.bookmark,
-                      Colors.orange,
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Quick Information',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
                     ),
-                    _statCard(
-                      'Unavailable',
-                      borrowedBooks.toString(),
-                      Icons.block,
-                      Colors.red,
+                    const SizedBox(height: 10),
+                    _infoCard(
+                      Icons.library_books,
+                      'Book Collection',
+                      'Browse and manage library books.',
+                      false,
+                    ),
+                    const SizedBox(height: 10),
+                    _infoCard(
+                      Icons.history,
+                      'Borrowing History',
+                      'Keep track of borrowed and returned books.',
+                      true,
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 25),
-
-                const Text(
-                  'Quick Information',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                Card(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.library_books,
-                      color: Colors.blue,
-                    ),
-                    title: const Text('Book Collection'),
-                    subtitle: const Text(
-                      'Browse and manage library books.',
-                    ),
-                  ),
-                ),
-
-                Card(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.history,
-                      color: Colors.orange,
-                    ),
-                    title: const Text('Borrowing History'),
-                    subtitle: const Text(
-                      'Keep track of borrowed and returned books.',
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           );
         },
@@ -144,35 +127,113 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _statCard(
-    String title,
-    String count,
+  Widget _welcomeBanner() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.forest,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Welcome!',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.cream,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Manage your library books and borrowing activities.',
+                  style: TextStyle(color: AppColors.sageLight),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 12),
+          Icon(Icons.auto_stories, size: 44, color: AppColors.orange),
+        ],
+      ),
+    );
+  }
+
+  Widget _statTile(String title, int count, IconData icon, bool accent) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: accent ? AppColors.orangeLight : AppColors.sageLight,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              icon,
+              size: 19,
+              color: accent ? AppColors.orangeDark : AppColors.forest,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  count.toString(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                    height: 1.1,
+                  ),
+                ),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoCard(
     IconData icon,
-    Color color,
+    String title,
+    String subtitle,
+    bool accent,
   ) {
     return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 30),
-            const SizedBox(height: 8),
-            Text(
-              count,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              title,
-              style: const TextStyle(color: Colors.grey),
-            ),
-          ],
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: accent ? AppColors.orangeDark : AppColors.forest,
         ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(subtitle),
       ),
     );
   }

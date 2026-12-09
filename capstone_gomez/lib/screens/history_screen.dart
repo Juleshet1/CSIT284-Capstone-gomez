@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
 import '../models/borrow_record.dart';
+import '../theme/app_theme.dart';
+import '../widgets/content_width.dart';
 
 class HistoryScreen extends StatelessWidget {
   final List<BorrowRecord> borrowingHistory;
@@ -23,8 +24,6 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Borrowing History'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
       body: history.isEmpty
           ? const Center(
@@ -33,62 +32,67 @@ class HistoryScreen extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.history,
-                    size: 70,
-                    color: Colors.grey,
+                    size: 64,
+                    color: AppColors.sage,
                   ),
                   SizedBox(height: 12),
                   Text(
                     'No borrowing history yet.',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey,
+                      color: AppColors.inkSoft,
                     ),
                   ),
                 ],
               ),
             )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: history.length,
-              itemBuilder: (context, index) {
-                final record = history[index];
-                final isBorrowed = record.action == 'Borrowed';
+          : ContentWidth(
+              maxWidth: 720,
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: history.length,
+                itemBuilder: (context, index) {
+                  final record = history[index];
+                  final isBorrowed = record.action == 'Borrowed';
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: isBorrowed
-                          ? Colors.orange.shade100
-                          : Colors.green.shade100,
-                      child: Icon(
-                        isBorrowed
-                            ? Icons.bookmark
-                            : Icons.assignment_return,
-                        color: isBorrowed
-                            ? Colors.orange
-                            : Colors.green,
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: isBorrowed
+                            ? AppColors.orangeLight
+                            : AppColors.sageLight,
+                        child: Icon(
+                          isBorrowed
+                              ? Icons.bookmark
+                              : Icons.assignment_return,
+                          color: isBorrowed
+                              ? AppColors.orangeDark
+                              : AppColors.forest,
+                        ),
+                      ),
+                      title: Text(
+                        record.bookTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      subtitle: Text(formatDate(record.date)),
+                      trailing: Text(
+                        record.action,
+                        style: TextStyle(
+                          color: isBorrowed
+                              ? AppColors.orangeDark
+                              : AppColors.forest,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    title: Text(
-                      record.bookTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    subtitle: Text(formatDate(record.date)),
-                    trailing: Text(
-                      record.action,
-                      style: TextStyle(
-                        color: isBorrowed
-                            ? Colors.orange
-                            : Colors.green,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
     );
   }

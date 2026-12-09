@@ -6,7 +6,6 @@ class FirestoreService {
   final CollectionReference<Map<String, dynamic>> booksCollection =
       FirebaseFirestore.instance.collection('books');
 
-  // Get books in real time
   Stream<List<Book>> getBooks() {
     return booksCollection.snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
@@ -26,7 +25,6 @@ class FirestoreService {
     });
   }
 
-  // Borrow or return a book
   Future<void> updateBookAvailability(
     String bookId,
     bool isAvailable, {
@@ -40,7 +38,6 @@ class FirestoreService {
     });
   }
 
-  // Add a new book
   Future<void> addBook(Book book) async {
     await booksCollection.add({
       'title': book.title,
