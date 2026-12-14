@@ -25,8 +25,8 @@ A Flutter and Firebase application for managing and monitoring the borrowing and
 | | |
 |---|---|
 | **Full Name** | Jules Francis D. Gomez |
-| **Course** | [Your course, e.g. BSIT / BSCS] — CSIT284 Capstone |
-| **Year and Section** | [e.g. 3rd Year – Section A] |
+| **Course** | BSIT  — CSIT284 Capstone |
+| **Year and Section** 3 G02   |
 | **Workstation** | 31 |
 
 ## Features
